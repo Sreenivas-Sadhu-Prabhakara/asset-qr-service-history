@@ -1,0 +1,35 @@
+{
+    "name": "Asset QR Service History",
+    "short_name": "Asset QR",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#0F766E",
+    "theme_color": "#0F766E",
+    "description": "QR asset tags and an append-only service history for AMC and service firms. Offline, on-device, no account.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

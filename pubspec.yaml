@@ -1,0 +1,40 @@
+name: assetqr
+description: "QR asset tags and an append-only service history for AMC and service firms. Offline, on-device, no account."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Three, and the README justifies each one.
+  crypto: ^3.0.6              # sha256 for the history chain
+  shared_preferences: ^2.5.6  # the one local document this device keeps
+  share_plus: ^13.3.1         # hands a sticker sheet or a backup to the user's own apps
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Bundled, not downloaded, and registered under the family name the web
+  # engine looks for. Flutter's web engine resolves its default text style by
+  # the family name "Roboto" and fetches that font from fonts.gstatic.com when
+  # no family of that name is registered - a network call this app promises
+  # never to make. Bundling the same file under any other name does not stop
+  # the fetch; the name is what matters. The licence sits next to the files.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: fonts/Roboto-Regular.ttf
+          weight: 400
+        - asset: fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: fonts/Roboto-Bold.ttf
+          weight: 700

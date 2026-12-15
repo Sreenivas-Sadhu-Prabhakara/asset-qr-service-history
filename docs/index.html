@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Asset QR Service History &mdash; QR tags and an append-only service record for AMC firms &middot; Open MSME</title>
+<meta name="description" content="Free offline app for AMC and service firms: stick a QR on each AC, pump or panel, scan it on the next visit and see the model, install date, warranty basis, open issues and every past visit. Append-only, hash-chained, and the sticker carries nothing but an opaque tag.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Asset QR Service History &mdash; scan the sticker, see what this unit has already done to you">
+<meta property="og:description" content="The sticker is visible to everyone in the building, so it carries only an opaque tag. The history lives in the technician's app. An empty history is shown as a prompt to investigate, never as an asset with no faults.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">asset QR service history</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Field service &middot; India + Philippines</div>
+      <h1>Scan the sticker. See what this unit has already done to you.</h1>
+      <p class="lede">A QR tag on every AC, pump and panel you maintain. Scan it on the next visit and the app shows the model, the serial, the install date, the warranty position <em>with the figures it was worked out from</em>, what is still open from last time, and every visit anybody has written up &mdash; so the second technician does not re-diagnose from scratch. Append-only and hash-chained, offline by design, and the sticker itself carries nothing but an opaque tag.</p>
+      <div class="who">
+        <span class="pill">AMC and service firms managing installed equipment</span>
+        <span class="pill reg">On-device only</span>
+        <span class="pill reg">No account, no network calls</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>The problem it is for</h2>
+        <p>A technician walks into a plant room for the second time this year. The unit has no history they can reach: the job card from last March is in a folder at the office, the man who did that visit has left, and the customer says &ldquo;it has always done this&rdquo;. So they diagnose it again from zero, order a part that is already in the unit, and the customer is charged for a visit that found what a notebook would have told them.</p>
+        <p>The fix is not a database. It is a sticker, and somewhere honest to put what happened.</p>
+
+        <h2>The sticker carries the key, never the record</h2>
+        <p>This is the decision the whole tool is built around, and it is a deliberate privacy choice rather than a technical limitation.</p>
+        <p>A sticker on an air conditioner in a lobby is <strong>physically visible to everybody in the building</strong>: the cleaner, a delivery driver, a tenant&rsquo;s visitor, anyone who walks past with a phone. So the QR code encodes exactly one thing:</p>
+        <pre><code>AQS1:7K2M9XQ4PT</code></pre>
+        <p>A scheme prefix and a ten-character opaque tag. <strong>No model, no make, no serial number, no customer name, no site address, no install date, no warranty, no fault history, and no URL</strong> that would hand any of those to a web server. The tag is drawn from a secure random source: it is not derived from the model, the customer or even the time of registration, so two stickers cannot tell a stranger which unit went in first.</p>
+        <p>A stranger who photographs a sticker learns that an asset has a tag. A technician who scans it, and who has the app and the register, gets the history. That trade cuts both ways and the README says so: the sticker is useless to anyone without the register, <em>including to the technician if they lose the phone</em>. A test in the repository takes a fully-populated asset and asserts that not one word of it appears in the payload, on the printed sheet, or in any export filename.</p>
+
+        <h2>&ldquo;No service history recorded&rdquo; is not &ldquo;this asset has had no faults&rdquo;</h2>
+        <p>On a repeat visit that distinction is the entire point, so it is in the data model and in the colour of the text, not just in a help page. An asset with nothing written against it shows:</p>
+        <div class="note">
+          <p><strong>NO SERVICE HISTORY RECORDED.</strong> This is NOT a record that this asset has had no faults. It means nobody has logged a visit against this tag in this app. The unit may have a history with the customer, with the manufacturer, or with whoever held the contract before. Ask before you treat it as healthy.</p>
+        </div>
+        <p>The same rule runs through every field. A visit records a fault as one of three things, and says which in those words: <strong>NOT RECORDED</strong> (nobody wrote anything &mdash; printed with &ldquo;this is not a record that there was none&rdquo;), <strong>no fault found</strong> (the technician states it, and has to say what was checked and what it showed, so it is evidence rather than an opinion), or the fault itself. Work done is the same three ways. A count of &ldquo;zero recorded faults&rdquo; is never shown without the state beside it.</p>
+        <p>A scan of a tag this register has never seen is a <strong>miss</strong>, said loudly, and nothing is created. The most dangerous bug this tool could have is a mis-scan opening a brand new asset whose empty history reads as a clean one.</p>
+
+        <h2>Warranty: arithmetic over figures you entered, never a verdict we invented</h2>
+        <p>This app knows no manufacturer&rsquo;s terms and will not guess any. Terms vary by make, by model, by component and by the invoice a unit was sold under, and a confident wrong answer costs a service firm a rejected claim or a customer an argument. So the warranty length, its start date, what that date <em>is</em>, where the figures came from and what the warranty covers are all <strong>entered per asset by somebody who read the paperwork</strong>. The app does the date arithmetic and always prints the basis next to the answer:</p>
+        <pre><code>Within the recorded warranty term on 1 Apr 2026
+  Term entered: 5 years (60 months)
+  Running from: 18 Apr 2024 (commissioning date)
+  Last day of cover: 18 Apr 2029
+  Compared against: 1 Apr 2026
+  Taken from: Invoice VLT-4471, 5-year compressor warranty
+  Stated cover: compressor only</code></pre>
+        <p>Where no terms have been entered the app says <strong>NO WARRANTY RECORDED</strong> &mdash; never &ldquo;expired&rdquo;, never &ldquo;lapsed&rdquo; &mdash; and adds, in those words, that this is not a record that the warranty has lapsed. Where terms exist but nobody said where they came from, the verdict is stamped <strong>UNVERIFIED</strong> in the app itself, not only in a README. Where nobody recorded what the warranty covers, the verdict says that &ldquo;within the term&rdquo; means only that the date falls inside it, not that this particular fault is covered: compressor-only and whole-unit warranties are both normal.</p>
+        <p>A technician can record a visit as &ldquo;claimed under warranty&rdquo;. That is logged as a <em>claim on the visit</em>, and where the recorded terms do not support it the history says so on that visit, with the date the term ended.</p>
+
+        <h2>Append-only, and tamper-evident for real</h2>
+        <p>A service history is the record a warranty claim or a dispute rests on, so there is <strong>no edit path and no delete path</strong> for a written entry, anywhere in the app. A mistake is corrected by a <strong>new entry that names the one it replaces and says what was wrong</strong>; both stay in the register and both stay on screen, the earlier one marked superseded. The asset&rsquo;s own details work the same way: correcting a model or a serial number files a fresh statement rather than overwriting the old one, so a reader can see that the plate was misread and when. Everything you see about an asset &mdash; the details that stand, the visits that stand, the issues still open &mdash; is <strong>derived by replaying the entries</strong>, never read from a stored summary that could drift.</p>
+        <p>Two dates are kept apart and labelled: the <strong>service date</strong> the technician asserts, and the <strong>recording time</strong> taken from the device clock inside the write path. There is nowhere in the app to type a recording time &mdash; the drafts the screens build have no field for one &mdash; so a visit cannot be back-dated. A visit dated in the future is refused outright. A visit written up on a later day is accepted, because sometimes that is the only honest option, and it is marked <strong>WRITTEN UP n DAY(S) AFTER THE VISIT</strong> wherever it appears.</p>
+        <p>Each entry stores the <code>sha256</code> of the entry before it, and its own <code>sha256</code> over a length-prefixed canonical form that includes that link, both dates, the warranty figures and every line of the visit. A verify operation re-walks the whole chain and <strong>names the entry where it breaks</strong>, and says whether it broke because an entry was altered or because one was removed, inserted or moved. The canonical form carries a version tag (<code>assetqr-entry-v1</code>) and each entry is always re-hashed under its own version, so adding a field in a later release will not make every chain written before it verify as broken; an entry under a version this build does not know is reported as <strong>unverifiable</strong>, never as intact.</p>
+
+        <div class="note">
+          <p><strong>What the chain does not catch, said plainly.</strong> Deleting entries from the <strong>end</strong> of the register leaves a chain that verifies perfectly, because nothing inside the register records how long it ought to be. The defence has to live outside it: the customer receipt carries the register&rsquo;s entry count and head hash at the moment it was produced. Once the customer holds those, a register that is later shorter, or that hashes differently against a visit they already have, is visibly not the same register.</p>
+          <p>The chain also proves <strong>nothing about authorship</strong> &mdash; there is no key and no signature, so anyone with the app and the device could build a fresh register with a consistent chain &mdash; and nothing about <strong>truth</strong>. An intact chain over a service record that lies is an intact chain over a lie. It protects the record, not the facts.</p>
+        </div>
+
+        <h2>Offline is the normal case</h2>
+        <p>The technician is in a plant room, a basement or a lift machine room with no signal. So the app makes <strong>no network calls at all</strong>: no server, no account, no sync, no analytics, no font fetch, no map, no barcode service. Nothing in it is ever shown as waiting to be uploaded, because nothing is.</p>
+        <p>That has consequences and the app states them rather than hiding them. The register lives on <strong>one device</strong>: two technicians cannot keep it at once, registers cannot be merged, and there is no automatic backup &mdash; if the phone is lost, wiped or reset, the register goes with it. Settings has a CSV and a full JSON backup, and you have to remember to take them. The recording time is only as right as the device&rsquo;s clock, because there is no time server behind it.</p>
+
+        <h2>The QR encoder is in this repository</h2>
+        <p>There is no barcode package. <code>lib/domain/qr.dart</code> is a QR Code (ISO/IEC 18004) encoder in pure Dart &mdash; byte mode, error-correction level M, versions 1 to 40, with the data mask chosen by the standard&rsquo;s own penalty rules. Its tables are checked in the tests against published reference data: the Reed-Solomon vector for <code>HELLO WORLD</code> at 1&ndash;M, the Annex C format words, the Annex D version word, the alignment-pattern positions and the level-M capacity table. It is a Dart port of the encoder two sibling tools in this catalog already ship in Go.</p>
+        <p><strong>No physical scanner has been in the loop.</strong> The tables match the standard; whether a given phone reads a given printed sticker at a given size depends on the printer and the lens, and this project has not tested that. Print one sheet and try it before you print a hundred.</p>
+        <p>The app also does <strong>not open the camera</strong>. Your phone&rsquo;s own camera app already reads QR codes: point it at the sticker, it shows <code>AQS1:...</code>, and you paste or type that into the app. A camera decoder would mean another plugin, and on the web it fetches its decoder from a CDN &mdash; which would break the one promise this app makes.</p>
+
+        <h2>What the app tells you about a record, every time</h2>
+        <p>Each of these appears on screen <em>and</em> on the receipt the customer gets. A caveat the customer cannot see is a caveat that gets argued about later.</p>
+        <table>
+          <thead><tr><th>Finding</th><th>What it says</th></tr></thead>
+          <tbody>
+            <tr><td>No service history recorded</td><td>Not a record that the asset has had no faults &mdash; nobody has written anything here</td></tr>
+            <tr><td>Open issue from an earlier visit</td><td>What was left unfinished, who left it, and how many days ago</td></tr>
+            <tr><td>Last visit found a fault and no work</td><td>The fault, and that nothing in the register says it was put right</td></tr>
+            <tr><td>Last visit did not record a fault</td><td>That is silence, not a clean bill</td></tr>
+            <tr><td>Visits that left the fault field blank</td><td>How many of how many, so the gap in the history is visible</td></tr>
+            <tr><td>Warranty claimed, terms do not support it</td><td>The visit was logged as under warranty but the recorded term had ended, or no terms exist</td></tr>
+            <tr><td>No warranty recorded</td><td>Enter the terms from the paperwork; this is not a finding that it lapsed</td></tr>
+            <tr><td>Warranty terms with no stated source</td><td>UNVERIFIED &mdash; nothing can be checked against paperwork nobody named</td></tr>
+            <tr><td>No serial number recorded</td><td>A claim is made against the rating plate, not against this tag</td></tr>
+            <tr><td>No install date recorded</td><td>The age of the unit is unknown</td></tr>
+            <tr><td>Visits written up after the day</td><td>How many, and each one carries the gap on its own line</td></tr>
+            <tr><td>Corrected visits in this history</td><td>How many, with both the original and the correction kept</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer with Dart 3.12. The repository builds for the web as it stands; <code>flutter create --platforms=android,ios .</code> adds the phone targets.</p>
+<pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/asset-qr-service-history.git
+cd asset-qr-service-history
+
+flutter pub get
+flutter run -d chrome          # or a connected phone
+
+flutter test                  # the register, the chain, the QR encoder, privacy
+flutter analyze
+dart format --output=none --set-exit-if-changed .
+
+flutter build web --release</code></pre>
+
+        <h2>Where the register is, and who can read it</h2>
+        <p>One JSON document in the device&rsquo;s own app storage &mdash; the app&rsquo;s private <code>shared_prefs</code> on Android, <code>NSUserDefaults</code> inside the app container on iOS, <code>localStorage</code> for the origin in the browser profile on the web. Nothing else, nowhere else, and nothing is sent anywhere.</p>
+        <p>Anyone who can unlock the device and open the app can read all of it &mdash; every customer name, every address, every fault &mdash; and so can anyone holding a full backup of the device. Nobody else. <strong>No part of the register reaches a filename</strong>: exports are <code>assetqr-register.csv</code>, <code>assetqr-backup.json</code>, <code>assetqr-receipt.txt</code> and <code>assetqr-stickers.html</code>, fixed, so no tag, customer, site or date travels through a file picker or a chat preview.</p>
+
+        <h2>Where this sits among the other tools</h2>
+        <p>This tool owns one thing: <strong>the asset record and its service history</strong>. It deliberately does not do contracts, stock or checklists, and it does not duplicate them.</p>
+        <ul>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/amc-renewal-revenue-engine/">AMC Renewal Revenue Engine</a> &mdash; contracts, the visit schedule they generate, and renewal nudges.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/service-van-parts-inventory/">Service-Van Parts Inventory</a> &mdash; what is on the van, consumption per job, reorder levels. This tool records the parts a technician says went in, in their own words; it keeps no stock level.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/inspection-checklist-app/">Inspection Checklist App</a> &mdash; checklist templates and a per-site inspection run with pass/fail/NA and photo evidence.</li>
+        </ul>
+      </div>
+
+      <h2>Features</h2>
+      <div class="featgrid">
+        <div class="feat">
+          <h3>An opaque tag, by design</h3>
+          <p>The QR carries a scheme prefix and ten random characters. Not the model, the customer, the address or one line of history. A test proves it.</p>
+        </div>
+        <div class="feat">
+          <h3>Empty is a prompt, not a pass</h3>
+          <p>No history recorded is shown as a severe warning that says, in words, that it is not a record of an asset with no faults.</p>
+        </div>
+        <div class="feat">
+          <h3>Three states, never two</h3>
+          <p>Not recorded, stated as none with the evidence behind it, or recorded. A blank can never read as a clean bill.</p>
+        </div>
+        <div class="feat">
+          <h3>Warranty you can audit</h3>
+          <p>Your figures, our arithmetic, the basis printed every time. No warranty recorded is never shown as expired.</p>
+        </div>
+        <div class="feat">
+          <h3>Append-only corrections</h3>
+          <p>No edit, no delete, no back-dating. A correction names what it replaces and says what was wrong; both stay.</p>
+        </div>
+        <div class="feat">
+          <h3>A real hash chain</h3>
+          <p>sha256 over a version-tagged canonical form. Verify re-walks it and names the entry that breaks, and why.</p>
+        </div>
+        <div class="feat">
+          <h3>Open issues that stay open</h3>
+          <p>An unfinished job closes only when a later visit names the entry that raised it and says what was done.</p>
+        </div>
+        <div class="feat">
+          <h3>Its own QR encoder</h3>
+          <p>Pure Dart, no barcode package, checked against the standard's published reference data. Printed sheets fetch nothing.</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <p><strong>What this tool does not do.</strong> It records what a technician says they found and did. It is <strong>not an inspection, a certificate, a warranty determination or a decision on any claim</strong>, and it does not make anyone compliant with anything. Whether a warranty claim succeeds is a matter for the manufacturer&rsquo;s terms and the people deciding it.</p>
+        <p><strong>It ships no warranty data and no equipment taxonomy.</strong> Every warranty figure is one somebody entered from paperwork, and the asset type is free text, because an authoritative-looking wrong value is worse than an empty field somebody has to fill.</p>
+        <p><strong>No scanner compatibility has been demonstrated.</strong> The encoder matches the standard&rsquo;s published reference data in the tests; no physical scan of a physical sticker has been tested by this project. Print one and try it.</p>
+        <p><strong>No camera, no cloud, no sync, no backup.</strong> The register is on one device. Two people cannot keep it at once and registers cannot be merged. If the device is lost the register goes with it, and the manual CSV and JSON exports are the only copies.</p>
+        <p><strong>The hash chain cannot detect entries deleted from the end</strong> of the register, proves nothing about who wrote it, and proves nothing about whether what it says is true. Send the customer receipt regularly: that is the defence against the first of those.</p>
+        <p><strong>English-only interface</strong>, deliberately ASCII, so no glyph is ever fetched to draw a screen.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME &middot; open-source tool for MSMEs in India &amp; the Philippines &middot; MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
